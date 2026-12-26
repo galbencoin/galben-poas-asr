@@ -8,10 +8,10 @@ galben.org/node/internal/monetary v0.0.0-20261225221746-9c14a0357753 h1:Qf2MieRF
 galben.org/node/internal/monetary v0.0.0-20261225221746-9c14a0357753/go.mod h1:PrWB3RSZEumJzD/JnLqaYAN8OsftocjbxIWpVCURv7M=
 galben.org/node/internal/poas/pos v0.0.0-20261225222059-fe41814ba6f7 h1:8IxTbdtLXHYbLXnM4LqC04QeykhZwlfyFZftYYO9QQc=
 galben.org/node/internal/poas/pos v0.0.0-20261225222059-fe41814ba6f7/go.mod h1:5Ga+X54yCBF6qag3Fiw8+NNGNSamoG22q6EqP7iyl9Y=
-galben.org/node/internal/poas/pow v0.0.0-20261225222104-b4a3a846172f h1:rdmK2X51vMH0gjZoyIDEznVGqFZ2BN/xfN4z/caMlyk=
-galben.org/node/internal/poas/pow v0.0.0-20261225222104-b4a3a846172f/go.mod h1:DL20KpkLPeaoOdV6P7Wf3XqqShxoEiK6YF3RB2jJumo=
-galben.org/node/internal/protocol v0.0.0-20261225223135-e2179a404bc5 h1:aliJB+UUK4Ib750jiQz92Fu3qRLHJlrIgE3JZaIYgvc=
-galben.org/node/internal/protocol v0.0.0-20261225223135-e2179a404bc5/go.mod h1:v1ZpZQXvm+QgoLtqhURV7enTdzQjDOsnI1q2jJctkSk=
+galben.org/node/internal/poas/pow v0.0.0-20261225223935-e5cc791ac4d2 h1:pjniJZDDVlC0B0fUk2EFFMWThEnmaBqrrrdKKQV80rI=
+galben.org/node/internal/poas/pow v0.0.0-20261225223935-e5cc791ac4d2/go.mod h1:DL20KpkLPeaoOdV6P7Wf3XqqShxoEiK6YF3RB2jJumo=
+galben.org/node/internal/protocol v0.0.0-20261225223940-87632089a797 h1:FgUOfo7l1wKGG+j9+3Y6WQ8iE9JxbUsRUQQ+pjW45F0=
+galben.org/node/internal/protocol v0.0.0-20261225223940-87632089a797/go.mod h1:BAHKN5sLTK2FVVUfuRF5D00BFdkRnBbyogUvWzl8qOQ=
 galben.org/node/internal/transaction v0.0.0-20261225221746-5dd783c05885 h1:dYTTuxMz/x8pvG0efYrYBegu3u586XUkqBTPZiBtUqY=
 galben.org/node/internal/transaction v0.0.0-20261225221746-5dd783c05885/go.mod h1:aDG7VWsRJzV4yuubDlL5YnkejWSmbOrtz3wFX8ARYJM=
 github.com/cloudflare/circl v1.6.5 h1:O64F26HEqNhznd/hrC5KZXVKYuKM2rx4deZDTc4ihQA=
