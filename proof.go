@@ -24,13 +24,27 @@ var ErrWindow = errors.New("invalid ASR ancestor window")
 
 // Window returns the first height and exact count in ascending order.
 func Window(height uint64) (uint64, uint64) {
-	count := min(height, uint64(N))
+	return WindowSize(N).Window(height)
+}
+
+// WindowSize selects the maximum number of ancestors for one network.
+type WindowSize uint64
+
+func (n WindowSize) Window(height uint64) (uint64, uint64) {
+	count := min(height, uint64(n))
 	return height - count, count
 }
 
 // CheckWindow can run before the final PoW check without hashing challenges.
 func CheckWindow(height uint64, parent [FirstBlockHashSize]byte, branch []Ancestor) error {
-	start, count := Window(height)
+	return WindowSize(N).CheckWindow(height, parent, branch)
+}
+
+func (n WindowSize) CheckWindow(height uint64, parent [FirstBlockHashSize]byte, branch []Ancestor) error {
+	if n == 0 || n > N {
+		return ErrWindow
+	}
+	start, count := n.Window(height)
 	if uint64(len(branch)) != count {
 		return ErrWindow
 	}
@@ -66,7 +80,11 @@ func compute(id [protocol.ChainIDSize]byte, key identity.PublicKey, branch []Anc
 }
 
 func Generate(id [protocol.ChainIDSize]byte, key identity.PublicKey, height uint64, parent [FirstBlockHashSize]byte, branch []Ancestor) (Proof, error) {
-	if err := CheckWindow(height, parent, branch); err != nil {
+	return WindowSize(N).Generate(id, key, height, parent, branch)
+}
+
+func (n WindowSize) Generate(id [protocol.ChainIDSize]byte, key identity.PublicKey, height uint64, parent [FirstBlockHashSize]byte, branch []Ancestor) (Proof, error) {
+	if err := n.CheckWindow(height, parent, branch); err != nil {
 		return Proof{}, err
 	}
 	return compute(id, key, branch), nil
@@ -74,7 +92,11 @@ func Generate(id [protocol.ChainIDSize]byte, key identity.PublicKey, height uint
 
 // Verify recomputes the challenges after the caller has verified final PoW.
 func (p Proof) Verify(id [protocol.ChainIDSize]byte, key identity.PublicKey, height uint64, parent [FirstBlockHashSize]byte, branch []Ancestor) error {
-	if err := CheckWindow(height, parent, branch); err != nil {
+	return p.VerifyWindow(N, id, key, height, parent, branch)
+}
+
+func (p Proof) VerifyWindow(n WindowSize, id [protocol.ChainIDSize]byte, key identity.PublicKey, height uint64, parent [FirstBlockHashSize]byte, branch []Ancestor) error {
+	if err := n.CheckWindow(height, parent, branch); err != nil {
 		return err
 	}
 	if height > 0 && p.FirstBlockHash != branch[0].Hash {
