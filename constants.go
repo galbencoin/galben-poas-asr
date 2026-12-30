@@ -1,5 +1,6 @@
 package asr
 
+// Window limit and field sizes of the activity proof.
 const (
 	// Maximum number of consecutive blocks required for ASR.
 	N = 1_000

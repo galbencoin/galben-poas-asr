@@ -1,3 +1,5 @@
+// Ancestor windows and fixed activity proofs.
+
 package asr
 
 import (
