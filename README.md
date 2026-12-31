@@ -25,14 +25,14 @@ The last result is the 48-byte activity proof. The block header stores it togeth
 
 | Function | Purpose |
 | --- | --- |
-| `Window` | First height and number of ancestors for a block height |
-| `CheckWindow` | Checks count, heights, links and parent without hashing the challenges |
-| `Generate` | Validates the window and creates a `Proof` |
-| `Proof.Verify` | Recalculates the proof and compares it with the declared values |
+| `WindowSize.Window` | First height and number of ancestors for a block height |
+| `WindowSize.CheckWindow` | Checks count, heights, links and parent without hashing the challenges |
+| `WindowSize.Generate` | Validates the window and creates a `Proof` |
+| `Proof.VerifyWindow` | Recalculates the proof and compares it with the declared values |
 
-Pass ancestors in ascending height order, taken from the validated branch of the parent. `CheckWindow` is cheap and can run early. Call `Proof.Verify` only after the final proof-of-work check, since it repeats every challenge.
+Pass ancestors in ascending height order, taken from the validated branch of the parent. `CheckWindow` is cheap and can run early. Call `Proof.VerifyWindow` only after the final proof-of-work check, since it repeats every challenge.
 
-`WindowSize` and `Proof.VerifyWindow` accept a smaller window for experimental testnet rules. Valid sizes are 1 to 1,000. An invalid window returns `ErrWindow`.
+`WindowSize(N)` is the compiled window. `WindowSize` and `Proof.VerifyWindow` accept a smaller window for experimental testnet rules. Valid sizes are 1 to 1,000. An invalid window returns `ErrWindow`.
 
 ## Flow
 
@@ -53,7 +53,8 @@ The module has no interfaces and does not read the chain. The caller supplies th
 | --- | --- |
 | `galben-state` | `View.Ancestors` supplies the window for a child block |
 | `galben-mining` | Calls `WindowSize.Generate` for a new block |
-| `galben-block`, `galben-validation` | Check the window and verify the proof |
+| `galben-validation` | Checks the window and verifies the proof |
+| `galben-block` | Default window and sizes of the header fields |
 | `galben-crypto`, `galben-identity`, `galben-protocol` | Imported for hashing, the public key and the chain ID |
 
 ## Example
@@ -84,9 +85,9 @@ func Example() {
 	parent := asr.Ancestor{Height: 1, Hash: [64]byte{2}, PreviousBlockHash: genesis.Hash}
 	branch := []asr.Ancestor{genesis, parent}
 
-	proof, err := asr.Generate(id, key.PublicKey(), 2, parent.Hash, branch)
+	proof, err := asr.WindowSize(asr.N).Generate(id, key.PublicKey(), 2, parent.Hash, branch)
 	fmt.Println(err, proof.FirstBlockHash == genesis.Hash)
-	fmt.Println(proof.Verify(id, key.PublicKey(), 2, parent.Hash, branch))
+	fmt.Println(proof.VerifyWindow(asr.N, id, key.PublicKey(), 2, parent.Hash, branch))
 	// Output:
 	// <nil> true
 	// <nil>

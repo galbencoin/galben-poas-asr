@@ -27,11 +27,6 @@ type Proof struct {
 // ErrWindow reports ancestors that do not match the expected range or links.
 var ErrWindow = errors.New("invalid ASR ancestor window")
 
-// Window returns the first height and exact count in ascending order.
-func Window(height uint64) (uint64, uint64) {
-	return WindowSize(N).Window(height)
-}
-
 // WindowSize selects the maximum number of ancestors for one network.
 type WindowSize uint64
 
@@ -42,13 +37,9 @@ func (n WindowSize) Window(height uint64) (uint64, uint64) {
 	return height - count, count
 }
 
-// CheckWindow can run before the final PoW check without hashing challenges.
-func CheckWindow(height uint64, parent [FirstBlockHashSize]byte, branch []Ancestor) error {
-	return WindowSize(N).CheckWindow(height, parent, branch)
-}
-
 // CheckWindow validates the count, heights and links of branch. It must end
-// at parent and be sorted by ascending height.
+// at parent and be sorted by ascending height. It can run before the final PoW
+// check without hashing challenges.
 func (n WindowSize) CheckWindow(height uint64, parent [FirstBlockHashSize]byte, branch []Ancestor) error {
 	if n == 0 || n > N {
 		return ErrWindow
@@ -91,11 +82,6 @@ func compute(id [protocol.ChainIDSize]byte, key identity.PublicKey, branch []Anc
 	return Proof{FirstBlockHash: branch[0].Hash, ActivityProof: result}
 }
 
-// Generate creates the proof with the compiled window size.
-func Generate(id [protocol.ChainIDSize]byte, key identity.PublicKey, height uint64, parent [FirstBlockHashSize]byte, branch []Ancestor) (Proof, error) {
-	return WindowSize(N).Generate(id, key, height, parent, branch)
-}
-
 // Generate validates the window and then hashes every ancestor in it.
 func (n WindowSize) Generate(id [protocol.ChainIDSize]byte, key identity.PublicKey, height uint64, parent [FirstBlockHashSize]byte, branch []Ancestor) (Proof, error) {
 	if err := n.CheckWindow(height, parent, branch); err != nil {
@@ -104,12 +90,8 @@ func (n WindowSize) Generate(id [protocol.ChainIDSize]byte, key identity.PublicK
 	return compute(id, key, branch), nil
 }
 
-// Verify recomputes the challenges after the caller has verified final PoW.
-func (p Proof) Verify(id [protocol.ChainIDSize]byte, key identity.PublicKey, height uint64, parent [FirstBlockHashSize]byte, branch []Ancestor) error {
-	return p.VerifyWindow(N, id, key, height, parent, branch)
-}
-
-// VerifyWindow checks a proof against an explicit window size.
+// VerifyWindow recomputes the challenges after the caller has verified final
+// PoW. It checks the proof against an explicit window size.
 func (p Proof) VerifyWindow(n WindowSize, id [protocol.ChainIDSize]byte, key identity.PublicKey, height uint64, parent [FirstBlockHashSize]byte, branch []Ancestor) error {
 	if err := n.CheckWindow(height, parent, branch); err != nil {
 		return err
